@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry & Arithmetic Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Print styling for the PDF download */
+        @media print {
+            body {
+                background-color: white;
+            }
+            body * {
+                visibility: hidden;
+            }
+            #result-screen, #result-screen * {
+                visibility: visible;
+            }
+            #result-screen {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 20px;
+                box-shadow: none;
+                border: none;
+            }
+            #print-btn {
+                display: none;
+            }
+            .no-print {
+                display: none;
+            }
+        }
+        textarea {
+            resize: vertical;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased min-h-screen flex flex-col items-center p-4 md:p-8">
+
+    <!-- START SCREEN -->
+    <div id="start-screen" class="max-w-2xl w-full bg-white shadow-xl rounded-2xl p-8 mt-10 border border-gray-100">
+        <h1 class="text-3xl font-bold text-blue-700 mb-4 text-center">Geometry & Arithmetic Test</h1>
+        <p id="current-datetime" class="text-center text-sm text-blue-600 font-semibold mb-4"></p>
+        <p class="text-gray-600 mb-6 text-center">
+            Based on "Fundamental Mathematics and Geometry - Class VI".<br>
+            <strong>Examination Rules:</strong><br>
+            • Time limit: 90 Minutes<br>
+            • 40 Questions (2 marks each, Maximum 80 marks)
+        </p>
+        
+        <div class="mb-6">
+            <label for="student-name" class="block text-sm font-medium text-gray-700 mb-2">Please enter your full name:</label>
+            <input type="text" id="student-name" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="First and Last Name">
+        </div>
+        
+        <button onclick="startTest()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200">
+            Commence Test
+        </button>
+        <p id="start-error" class="text-red-500 text-sm mt-2 hidden text-center">A valid name is required to begin the examination.</p>
+    </div>
+
+    <!-- TEST SCREEN -->
+    <div id="test-screen" class="hidden max-w-4xl w-full bg-white shadow-xl rounded-2xl p-6 md:p-10 mb-10 border border-gray-100 relative">
+        <div class="sticky top-0 bg-white/95 backdrop-blur pt-4 pb-4 border-b border-gray-200 mb-6 flex justify-between items-center z-10">
+            <div>
+                <p class="text-sm text-gray-500">Candidate</p>
+                <p id="display-name" class="font-bold text-lg text-blue-800"></p>
+            </div>
+            <div class="text-right">
+                <p class="text-sm text-gray-500">Time Remaining</p>
+                <p id="timer" class="font-bold text-2xl text-red-600 font-mono">90:00</p>
+            </div>
+        </div>
+
+        <form id="test-form" onsubmit="event.preventDefault(); submitTest();">
+            <div id="questions-container">
+                <!-- Questions will be injected here by Javascript -->
+            </div>
+
+            <div class="sticky bottom-4 mt-8">
+                <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-6 rounded-lg text-lg transition duration-200 shadow-lg border-2 border-white">
+                    Submit Final Answers
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="result-screen" class="hidden max-w-2xl w-full bg-white shadow-xl rounded-2xl p-8 mt-10 border border-gray-100">
+        <div class="border-b border-gray-200 pb-6 mb-6 text-center">
+            <h1 class="text-4xl font-extrabold text-gray-800 mb-2">Examination Results</h1>
+            <p class="text-gray-500 italic">Fundamental Mathematics and Geometry - Class VI</p>
+        </div>
+        
+        <div class="space-y-4 mb-8">
+            <div class="flex justify-between bg-gray-50 p-4 rounded-lg">
+                <span class="font-medium text-gray-600">Candidate Name:</span>
+                <span id="result-name" class="font-bold text-gray-900 text-lg"></span>
+            </div>
+            
+            <div class="flex justify-between bg-gray-50 p-4 rounded-lg">
+                <span class="font-medium text-gray-600">Completion Timestamp:</span>
+                <span id="result-datetime" class="font-bold text-gray-900 text-sm"></span>
+            </div>
+
+            <div class="flex justify-between bg-blue-50 p-6 rounded-lg border border-blue-200 shadow-inner mt-4">
+                <span class="font-bold text-blue-800 text-2xl">Total Score:</span>
+                <span id="result-score" class="font-extrabold text-blue-900 text-3xl"></span>
+            </div>
+        </div>
+
+        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-8 text-sm text-yellow-800">
+            <p><strong>Note:</strong> The candidate has been awarded 2 marks for every precisely correct contextual answer.</p>
+        </div>
+
+        <button id="print-btn" onclick="window.print()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200 flex justify-center items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z" clip-rule="evenodd" />
+            </svg>
+            Download / Print Official PDF Report
+        </button>
+    </div>
+
+    <script>
+        const quizData = [
+            { q: "What geometric concept does a crease on a folded piece of paper illustrate?", eval: (a) => a.includes('segment') },
+            { q: "How many two-digit numbers exist in total in the number system?", eval: (a) => a.includes('90') || a.includes('ninety') },
+            { q: "What geometric term describes two lines that intersect at exactly 90 degrees?", eval: (a) => a.includes('perpendicular') },
+            { q: "What is the order of rotational symmetry for a simple rectangular strip?", eval: (a) => a.includes('2') || a.includes('two') },
+            { q: "At exactly 2 o'clock, what is the measure of the angle formed between the minute hand and the hour hand of a clock?", eval: (a) => a.includes('60') || a.includes('sixty') },
+            { q: "Using the integer token model, what is the result of the calculation (+ 6) – (– 4)?", eval: (a) => a.includes('10') || a.includes('ten') },
+            { q: "According to Brahmagupta’s rules for integers, what is the result when a larger positive number is subtracted from a smaller positive number?", eval: (a) => a.includes('negative') },
+            { q: "How many lines of symmetry and angles of symmetry does the Ashoka Chakra possess?", eval: (a) => a.includes('24') || a.includes('twenty') },
+            { q: "Who was the first mathematician to formally codify the general rules and procedures for operations with fractions, such as addition and subtraction?", eval: (a) => a.includes('brahma') },
+            { q: "How many lines of reflection symmetry does a regular decagon possess?", eval: (a) => a.includes('10') || a.includes('ten') },
+            { q: "What are the common factors of the numbers 20 and 28?", eval: (a) => a.includes('1') && a.includes('2') && a.includes('4') },
+            { q: "What was a fraction called in ancient India?", eval: (a) => a.includes('bhinna') || a.includes('bhaga') || a.includes('ansha') },
+            { q: "The division of a full turn into 360 degrees relates historically to ancient calendars. Which ancient text mentions a wheel with 360 spokes?", eval: (a) => a.includes('rig') || a.includes('veda') },
+            { q: "If you are calculating movements in the \"infinite lift\", what number correctly completes the expression: (+ 40) + _____ = – 200?", eval: (a) => a.includes('-240') || a.includes('minus 240') || a.includes('negative 240') },
+            { q: "In the ancient Chinese mathematical work Jiuzhang Suanshu, what physical objects were used to represent positive and negative numbers?", eval: (a) => a.includes('rod') },
+            { q: "What is the definition of the perimeter of a closed plane figure?", eval: (a) => a.includes('distance') || a.includes('boundary') || a.includes('around') },
+            { q: "In the \"Building of Fun\" analogy, what is the mathematical expression for starting on Floor -1 and pressing the +2 button?", eval: (a) => a.includes('1') },
+            { q: "Why is area generally measured using square units instead of circular units?", eval: (a) => a.includes('gap') || a.includes('pack') || a.includes('space') },
+            { q: "What defines a \"supercell\" in a grid of numbers?", eval: (a) => a.includes('larger') || a.includes('adjacent') || a.includes('neighbor') || a.includes('greater') },
+            { q: "What is the only even prime number?", eval: (a) => a.includes('2') || a.includes('two') },
+            { q: "In which ancient Indian text is the fraction 3/4 referred to as tri-pada?", eval: (a) => a.includes('rig') || a.includes('veda') },
+            { q: "How many lines of symmetry does a regular hexagon have?", eval: (a) => a.includes('6') || a.includes('six') },
+            { q: "In the \"idli-vada\" game, what is the first number for which players must say \"idli-vada\"?", eval: (a) => a.includes('15') || a.includes('fifteen') },
+            { q: "If a symmetrical figure has a smallest angle of symmetry of 60°, what are its other angles of symmetry?", eval: (a) => a.includes('120') && a.includes('180') },
+            { q: "What is the mathematical result of adding an integer and its additive inverse?", eval: (a) => a.includes('0') || a.includes('zero') },
+            { q: "In geometry, how is the \"size\" of an angle defined?", eval: (a) => a.includes('rotation') || a.includes('turn') },
+            { q: "Why did mathematicians historically choose to divide a full turn into 360 degrees?", eval: (a) => a.includes('divid') || a.includes('factor') || a.includes('fraction') },
+            { q: "What is the angle measure between two successive numbers on a standard 12-hour clock face?", eval: (a) => a.includes('30') || a.includes('thirty') },
+            { q: "What is the 4-digit number known as the \"Kaprekar constant\"?", eval: (a) => a.includes('6174') },
+            { q: "In the Token Model for addition, what does the combination of one positive token and one negative token represent?", eval: (a) => a.includes('zero') || a.includes('0') },
+            { q: "In the Rig Veda, what fraction does the term tri-pada refer to?", eval: (a) => a.includes('3/4') || a.includes('three') || a.includes('quarter') },
+            { q: "If the smallest angle of symmetry of a figure is a natural number in degrees, what must be true about that number?", eval: (a) => a.includes('factor') || a.includes('360') || a.includes('divide') },
+            { q: "Who introduced the horizontal line segment used to separate the numerator and denominator in fractions?", eval: (a) => a.includes('hassar') },
+            { q: "What is the smallest number that is a multiple of all numbers from 1 to 10?", eval: (a) => a.includes('2520') },
+            { q: "How does a pictograph represent data?", eval: (a) => a.includes('picture') || a.includes('symbol') || a.includes('image') },
+            { q: "According to the rules of the famous unsolved Collatz Conjecture, what should you do if your starting number is even?", eval: (a) => a.includes('half') || a.includes('2') || a.includes('two') },
+            { q: "If you imagine an \"infinite lift,\" what is the result of the calculation (+2000) - (-200)?", eval: (a) => a.includes('2200') },
+            { q: "What are the rotational symmetry angles for a windmill figure with 4 identical radial arms?", eval: (a) => a.includes('90') && a.includes('180') },
+            { q: "What sequence do you get when you add up hexagonal numbers sequentially?", eval: (a) => a.includes('cube') },
+            { q: "If you start with 0 rupees, process debits of ₹1, 2, 4, 8, 16, 32, 64, and 128, and receive a credit of ₹256, what is your balance?", eval: (a) => a.includes('1') || a.includes('one') }
+        ];
+
+        let durationInSeconds = 90 * 60; // 90 minutes
+        let timerInterval;
+        let candidateName = "";
+
+        // Initialize Live Clock on Start Page
+        function startLiveClock() {
+            const dtElement = document.getElementById('current-datetime');
+            if(!dtElement) return;
+            
+            function updateClock() {
+                const now = new Date();
+                dtElement.textContent = now.toLocaleString('en-US', { 
+                    weekday: 'short', year: 'numeric', month: 'long', 
+                    day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' 
+                });
+            }
+            updateClock(); // Initial call
+            setInterval(updateClock, 1000); // Update every second
+        }
+        startLiveClock();
+
+        // Render Questions
+        const container = document.getElementById('questions-container');
+        quizData.forEach((item, index) => {
+            const wrapper = document.createElement('div');
+            wrapper.className = "mb-8 bg-gray-50 p-6 rounded-lg border border-gray-200";
+            
+            const label = document.createElement('label');
+            label.className = "block text-lg font-medium text-gray-800 mb-3";
+            label.innerHTML = `<span class="text-blue-600 font-bold">Q${index + 1}.</span> ${item.q}`;
+            
+            const textarea = document.createElement('textarea');
+            textarea.id = `q${index}`;
+            textarea.rows = 3;
+            textarea.className = "w-full p-4 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none transition";
+            textarea.placeholder = "Inscribe your answer here...";
+            
+            wrapper.appendChild(label);
+            wrapper.appendChild(textarea);
+            container.appendChild(wrapper);
+        });
+
+        function startTest() {
+            const nameInput = document.getElementById('student-name').value.trim();
+            const errorMsg = document.getElementById('start-error');
+            
+            if(nameInput === "") {
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+            
+            errorMsg.classList.add('hidden');
+            candidateName = nameInput;
+            
+            // UI Transitions
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('test-screen').classList.remove('hidden');
+            document.getElementById('display-name').textContent = candidateName;
+
+            // Start Timer
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                durationInSeconds--;
+                updateTimerDisplay();
+                
+                if (durationInSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    submitTest();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(durationInSeconds / 60);
+            const seconds = durationInSeconds % 60;
+            document.getElementById('timer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function submitTest() {
+            clearInterval(timerInterval); 
+            
+            let totalScore = 0;
+            quizData.forEach((item, index) => {
+                const ans = document.getElementById(`q${index}`).value.toLowerCase();
+                if (item.eval(ans)) {
+                    totalScore += 2;
+                }
+            });
+            
+            // Format current date and time
+            const now = new Date();
+            const dateTimeStr = now.toLocaleString('en-US', { 
+                weekday: 'short', year: 'numeric', month: 'long', 
+                day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' 
+            });
+
+            // Update Result UI
+            document.getElementById('result-name').textContent = candidateName;
+            document.getElementById('result-datetime').textContent = dateTimeStr;
+            document.getElementById('result-score').textContent = `${totalScore} / 80`;
+
+            // Transition UI
+            document.getElementById('test-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
